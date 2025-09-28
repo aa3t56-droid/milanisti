@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول لمحبي AC Milan</title>
+
+  <style>
+    body {
+      margin:0;
+      background: linear-gradient(180deg, #000, #400);
+      font-family: Tahoma, sans-serif;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+    }
+    .container {
+      background:rgba(255,255,255,0.05);
+      padding:20px;
+      border-radius:10px;
+      width:320px;
+      text-align:center;
+    }
+    input,button,select,textarea {
+      width:90%;
+      padding:8px;
+      margin:6px 0;
+      border:none;
+      border-radius:5px;
+      font-size:14px;
+    }
+    button {
+      background:red;
+      color:white;
+      cursor:pointer;
+    }
+    button:disabled {
+      background:#555;
+      cursor:not-allowed;
+    }
+    .hidden {
+      display:none;
+    }
+    label {
+      display:block;
+      margin-top:10px;
+    }
+    .question {
+      text-align:right;
+      margin-top:15px;
+    }
+    .info {
+      font-size:13px;
+      margin:10px 0;
+    }
+    ul {
+      text-align:right;
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- صوت الخلفية -->
+  <audio id="bgAudio" src="الجميع وصل للديفيجن وان، (1).mp3" loop></audio>
+
+  <!-- تسجيل الدخول -->
+  <div class="container" id="loginSection">
+    <h2>تسجيل الدخول</h2>
+    <input type="text" id="name" placeholder="اكتب اسمك" required>
+    <input type="date" id="birthdate" required>
+    <button onclick="startSite()">دخول</button>
+  </div>
+
+  <!-- المحتوى بعد الدخول -->
+  <div class="container hidden" id="contentSection">
+    <!-- زر تشغيل الصوت -->
+    <button onclick="bgAudio.play()" style="background:#0c0; color:#fff; margin-bottom:10px;">
+    تشغيل الصوت 🔊
+    </button>
+    
+    <h3>مرحبًا <span id="userName"></span> 🎉</h3>
+    <p class="info">الموقع من إنجاز Frank Rijkaard</p>
+    <p class="info">للاطّلاع أكثر اشترك في Instagram: <b>sii____ayoub</b></p>
+
+    <div class="question" id="questionSection">
+      <label>هل لعبت ضد أيوب مباراة eFootball؟</label>
+      <input type="radio" name="answer" id="ans1" value="نعم لكنه هزمني"> نعم لكنه هزمني<br>
+      <input type="radio" name="answer" id="ans2" value="لا لأنني أخاف من أن يهزمني"> لا لأنني أخاف من أن يهزمني
+    </div>
+
+    <button id="submitBtn" onclick="showFollowUp()" disabled>متابعة</button>
+
+    <!-- قسم الضحايا -->
+    <div id="victimsSection" class="hidden">
+      <h4>… أي من الضحايا أنت؟</h4>
+      <select id="victimSelect">
+        <option>Rayen 13-1</option>
+        <option>Yucef 5-2</option>
+        <option>الطحان الهولندي 10-0</option>
+        <option>kachbouri 7-1</option>
+        <option>chouib 9-0</option>
+      </select>
+      <input type="text" id="otherVictim" placeholder="إذا لم تجد اسمك فادخله الآن">
+      <input type="text" id="scoreInput" placeholder="اكتب النتيجة">
+      <button onclick="showAyoubResult()">اظغط هنا لتسجيل النتيجه</button>
+      <p id="resultText" class="hidden"></p>
+      <button class="hidden" id="goToGameBtn" onclick="goToGame()">الانتقال لأسئلة حول فريق ميلان</button>
+    </div>
+
+    <!-- قسم النصائح الساخرة -->
+    <div id="tipsSection" class="hidden">
+      <h4>نصائح لهزيمة أيوب جباع القلوب 😅</h4>
+      <ul>
+        <li>يجب أن تكون رجلاً ولا للخوف 💪</li>
+        <li>اذهب وتدرّب يا بوت 🤖</li>
+        <li>تعلم استراتيجيات الهجوم السريع ⚡</li>
+        <li>نم جيدًا قبل المباراة 😴</li>
+        <li>لا تلعب وأنت جائع 🍔</li>
+      </ul>
+      <button onclick="backToQuestion()">رجوع للاختيار</button>
+    </div>
+
+  </div>
+
+  <script>
+    // تخفيض الصوت
+    const bgAudio=document.getElementById('bgAudio');
+    bgAudio.volume=0.2; // 0.0 = صامت , 1.0 = أقصى صوت
+
+    function startSite(){
+      const name=document.getElementById('name').value.trim();
+      const birth=document.getElementById('birthdate').value;
+      if(name==='' || birth===''){
+        alert('يرجى إدخال الاسم وتاريخ الميلاد');
+        return;
+      }
+      document.getElementById('userName').textContent=name;
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('contentSection').classList.remove('hidden');
+
+      // تشغيل الصوت بعد دخول المستخدم (لتفادي حظر التشغيل التلقائي)
+      bgAudio.play();
+    }
+
+    // تفعيل زر المتابعة بمجرد اختيار إجابة
+    const radios=document.querySelectorAll('input[name="answer"]');
+    radios.forEach(r=>{
+      r.addEventListener('change',()=>{
+        document.getElementById('submitBtn').disabled=false;
+      });
+    });
+
+    function showFollowUp(){
+      const selected=document.querySelector('input[name="answer"]:checked').value;
+      // أخفي الكل أولاً
+      document.getElementById('victimsSection').classList.add('hidden');
+      document.getElementById('tipsSection').classList.add('hidden');
+      if(selected==='نعم لكنه هزمني'){
+        document.getElementById('victimsSection').classList.remove('hidden');
+      } else {
+        document.getElementById('tipsSection').classList.remove('hidden');
+      }
+    }
+
+    function showAyoubResult(){
+      const victim=document.getElementById('victimSelect').value;
+      const other=document.getElementById('otherVictim').value.trim();
+      const score=document.getElementById('scoreInput').value.trim();
+      let chosenVictim=victim;
+      if(other!=='') chosenVictim=other;
+      if(score===''){
+        alert('أدخل النتيجة');
+        return;
+      }
+      document.getElementById('resultText').textContent=
+        `النتيجة لصالح Ayoub ضد ${chosenVictim} (${score}) 🎉`;
+      document.getElementById('resultText').classList.remove('hidden');
+      document.getElementById('goToGameBtn').classList.remove('hidden');
+    }
+
+    function goToGame(){
+      alert('سيتم تحويلك إلى أسئلة حول فريق ميلان (يمكنك هنا بناء لعبة أو صفحة جديدة).');
+      // يمكنك هنا الانتقال لصفحة لعبة أسئلة حقيقية أو تشغيل كود اللعبة
+    }
+
+    function backToQuestion(){
+      document.getElementById('tipsSection').classList.add('hidden');
+      document.getElementById('victimsSection').classList.add('hidden');
+      document.querySelector('input[name="answer"]:checked').checked=false;
+      document.getElementById('submitBtn').disabled=true;
+    }
+  </script>
+
+</body>
+</html>
+
